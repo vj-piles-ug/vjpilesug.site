@@ -26,11 +26,11 @@ export function toEmbedUrl(url: string): string {
   return url
 }
 
-// Returns a direct streaming URL for use with <video src="...">
-// Uses drive.usercontent.google.com which streams the raw file without GDrive UI
+// Returns a proxy URL that streams Google Drive video via our serverless Edge Function.
+// This bypasses CORS restrictions and allows any HTML5 player to work with GDrive files.
 export function toStreamUrl(url: string): string {
   if (!url) return ''
   const id = extractGDriveId(url)
-  if (id) return `https://drive.usercontent.google.com/download?id=${id}&export=view&authuser=0`
+  if (id) return `/api/stream?id=${id}`
   return url
 }

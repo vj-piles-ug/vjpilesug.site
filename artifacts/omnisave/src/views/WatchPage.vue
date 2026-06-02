@@ -43,7 +43,7 @@
           </button>
         </div>
 
-        <!-- Player: TV Series — player first, episodes below -->
+        <!-- Player: TV Series -->
         <template v-else-if="movie.type === 'TV SERIES'">
           <div class="custom-player-shell">
             <div class="custom-player-bar">
@@ -54,32 +54,14 @@
               <div class="cpb-title">{{ selectedEpisode ? `EP ${selectedEpisode.episodeNumber} · ${movie.title}` : movie.title }}</div>
               <div class="cpb-hd"><span>HD</span></div>
             </div>
-            <div class="player-wrap">
-              <div v-if="!selectedEpisode" class="player-placeholder">
-                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                <span>Select an episode below to watch</span>
-              </div>
-              <div v-else-if="!selectedEpisode.streamlink" class="player-placeholder">
-                <span>No stream link for this episode</span>
-              </div>
-              <template v-else>
-                <div v-if="iframeLoading" class="player-loading">
-                  <div class="player-spinner"></div>
-                  <span>Loading stream…</span>
-                </div>
-                <div class="iframe-clip">
-                  <iframe
-                    :key="embedUrl"
-                    :src="embedUrl"
-                    class="player-iframe"
-                    frameborder="0"
-                    allowfullscreen
-                    allow="autoplay; fullscreen; encrypted-media"
-                    @load="iframeLoading = false"
-                  ></iframe>
-                </div>
-              </template>
+            <div v-if="!selectedEpisode" class="player-placeholder-box">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>Select an episode below to watch</span>
             </div>
+            <div v-else-if="!selectedEpisode.streamlink" class="player-placeholder-box">
+              <span>No stream link for this episode</span>
+            </div>
+            <VideoPlayer v-else :key="streamUrl" :src="streamUrl" :title="`EP ${selectedEpisode.episodeNumber} · ${movie.title}`" />
           </div>
         </template>
 
@@ -94,29 +76,11 @@
               <div class="cpb-title">{{ movie.title }}</div>
               <div class="cpb-hd"><span>HD</span></div>
             </div>
-            <div class="player-wrap">
-              <div v-if="!movie.streamlink" class="player-placeholder">
-                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                <span>No stream link available</span>
-              </div>
-              <template v-else>
-                <div v-if="iframeLoading" class="player-loading">
-                  <div class="player-spinner"></div>
-                  <span>Loading stream…</span>
-                </div>
-                <div class="iframe-clip">
-                  <iframe
-                    :key="embedUrl"
-                    :src="embedUrl"
-                    class="player-iframe"
-                    frameborder="0"
-                    allowfullscreen
-                    allow="autoplay; fullscreen; encrypted-media"
-                    @load="iframeLoading = false"
-                  ></iframe>
-                </div>
-              </template>
+            <div v-if="!movie.streamlink" class="player-placeholder-box">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>No stream link available</span>
             </div>
+            <VideoPlayer v-else :key="streamUrl" :src="streamUrl" :title="movie.title" />
           </div>
         </template>
       </div>
@@ -193,12 +157,13 @@
 import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import MovieCard from '../components/MovieCard.vue'
+import VideoPlayer from '../components/VideoPlayer.vue'
 import type { Movie } from '../data/movies'
 import { publicAll, dbLoading } from '../store/db'
 import { useAuth } from '../store/auth'
 import { isSubscribed } from '../store/subscription'
 import { loginOpen, subscribeOpen } from '../store/ui'
-import { toEmbedUrl } from '../lib/utils'
+import { toStreamUrl } from '../lib/utils'
 
 const route = useRoute()
 const router = useRouter()
@@ -219,18 +184,15 @@ const selectedEpisode = computed(() => {
   return movie.value.episodes.find(ep => ep.episodeNumber === selectedEpNum.value) ?? null
 })
 
-// Embed URL — Google Drive /preview iframe is the only reliable way to stream GDrive files
-const iframeLoading = ref(false)
-const embedUrl = computed(() => {
+// Stream URL via /api/stream proxy → bypasses CORS, works with Plyr
+const streamUrl = computed(() => {
   if (movie.value?.type === 'TV SERIES') {
     if (!selectedEpisode.value?.streamlink) return ''
-    return toEmbedUrl(selectedEpisode.value.streamlink)
+    return toStreamUrl(selectedEpisode.value.streamlink)
   }
   if (!movie.value?.streamlink) return ''
-  return toEmbedUrl(movie.value.streamlink)
+  return toStreamUrl(movie.value.streamlink)
 })
-
-watch(embedUrl, (v) => { if (v) iframeLoading.value = true })
 
 // Badge helpers
 const typeBadgeClass = computed(() => {
@@ -340,45 +302,9 @@ onUnmounted(() => {
   background: rgba(0,255,157,0.07);
 }
 
-.player-wrap {
-  position: relative;
+.player-placeholder-box {
   width: 100%;
   aspect-ratio: 16 / 9;
-  background: #000;
-  overflow: hidden;
-}
-/* iframe-clip: overflow:hidden on player-wrap already clips; iframe is oversized to push
-   GDrive's top toolbar out of view. The toolbar is ~56px; we push the iframe up by that amount
-   and make it taller so the video content fills the full 16:9 area. */
-.iframe-clip {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-.player-iframe {
-  position: absolute;
-  top: -56px; left: 0;
-  width: 100%;
-  height: calc(100% + 56px);
-  border: none; display: block;
-  background: #000;
-  pointer-events: auto;
-}
-.player-loading {
-  position: absolute; inset: 0; z-index: 2;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-  background: #000; color: rgba(255,255,255,0.4); font-size: 0.82rem;
-}
-.player-spinner {
-  width: 36px; height: 36px; border-radius: 50%;
-  border: 3px solid rgba(0,255,157,0.15);
-  border-top-color: #00ff9d;
-  animation: spin 0.8s linear infinite;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
-
-.player-placeholder {
-  position: absolute; inset: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
   color: rgba(255,255,255,0.25); font-size: 0.82rem;
   background: #050c08;

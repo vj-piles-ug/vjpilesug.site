@@ -1,0 +1,1 @@
+- [GDrive video proxy](gdrive-proxy.md) — custom player requires /api/stream Edge Function + Vite dev middleware; direct GDrive URLs won't work in <video> due to CORS.
