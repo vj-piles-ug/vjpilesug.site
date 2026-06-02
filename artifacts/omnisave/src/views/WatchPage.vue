@@ -54,22 +54,21 @@
               <span>No stream link for this episode</span>
             </div>
             <template v-else>
-              <div v-if="videoLoading" class="player-loading">
+              <div v-if="iframeLoading" class="player-loading">
                 <div class="player-spinner"></div>
                 <span>Loading stream…</span>
               </div>
-              <video
-                :key="streamUrl"
-                :src="streamUrl"
-                class="player-video"
-                controls
-                playsinline
-                preload="metadata"
-                controlslist="nodownload"
-                @loadstart="videoLoading = true"
-                @canplay="videoLoading = false"
-                @error="videoLoading = false"
-              ></video>
+              <div class="iframe-clip">
+                <iframe
+                  :key="embedUrl"
+                  :src="embedUrl"
+                  class="player-iframe"
+                  frameborder="0"
+                  allowfullscreen
+                  allow="autoplay; fullscreen; encrypted-media"
+                  @load="iframeLoading = false"
+                ></iframe>
+              </div>
             </template>
           </div>
         </template>
@@ -82,22 +81,21 @@
               <span>No stream link available</span>
             </div>
             <template v-else>
-              <div v-if="videoLoading" class="player-loading">
+              <div v-if="iframeLoading" class="player-loading">
                 <div class="player-spinner"></div>
                 <span>Loading stream…</span>
               </div>
-              <video
-                :key="streamUrl"
-                :src="streamUrl"
-                class="player-video"
-                controls
-                playsinline
-                preload="metadata"
-                controlslist="nodownload"
-                @loadstart="videoLoading = true"
-                @canplay="videoLoading = false"
-                @error="videoLoading = false"
-              ></video>
+              <div class="iframe-clip">
+                <iframe
+                  :key="embedUrl"
+                  :src="embedUrl"
+                  class="player-iframe"
+                  frameborder="0"
+                  allowfullscreen
+                  allow="autoplay; fullscreen; encrypted-media"
+                  @load="iframeLoading = false"
+                ></iframe>
+              </div>
             </template>
           </div>
         </template>
@@ -180,7 +178,7 @@ import { publicAll, dbLoading } from '../store/db'
 import { useAuth } from '../store/auth'
 import { isSubscribed } from '../store/subscription'
 import { loginOpen, subscribeOpen } from '../store/ui'
-import { toStreamUrl } from '../lib/utils'
+import { toEmbedUrl } from '../lib/utils'
 
 const route = useRoute()
 const router = useRouter()
@@ -201,18 +199,18 @@ const selectedEpisode = computed(() => {
   return movie.value.episodes.find(ep => ep.episodeNumber === selectedEpNum.value) ?? null
 })
 
-// Stream URL — uses drive.usercontent.google.com for GDrive, direct URL otherwise
-const videoLoading = ref(false)
-const streamUrl = computed(() => {
+// Embed URL — Google Drive /preview iframe is the only reliable way to stream GDrive files
+const iframeLoading = ref(false)
+const embedUrl = computed(() => {
   if (movie.value?.type === 'TV SERIES') {
     if (!selectedEpisode.value?.streamlink) return ''
-    return toStreamUrl(selectedEpisode.value.streamlink)
+    return toEmbedUrl(selectedEpisode.value.streamlink)
   }
   if (!movie.value?.streamlink) return ''
-  return toStreamUrl(movie.value.streamlink)
+  return toEmbedUrl(movie.value.streamlink)
 })
 
-watch(streamUrl, (v) => { if (v) videoLoading.value = true })
+watch(embedUrl, (v) => { if (v) iframeLoading.value = true })
 
 // Badge helpers
 const typeBadgeClass = computed(() => {
@@ -297,12 +295,22 @@ onUnmounted(() => {
   background: #000;
   overflow: hidden;
 }
-.player-video {
-  position: absolute; inset: 0;
-  width: 100%; height: 100%;
+/* iframe-clip: overflow:hidden on player-wrap already clips; iframe is oversized to push
+   GDrive's top toolbar out of view. The toolbar is ~56px; we push the iframe up by that amount
+   and make it taller so the video content fills the full 16:9 area. */
+.iframe-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.player-iframe {
+  position: absolute;
+  top: -56px; left: 0;
+  width: 100%;
+  height: calc(100% + 56px);
   border: none; display: block;
   background: #000;
-  outline: none;
+  pointer-events: auto;
 }
 .player-loading {
   position: absolute; inset: 0; z-index: 2;
