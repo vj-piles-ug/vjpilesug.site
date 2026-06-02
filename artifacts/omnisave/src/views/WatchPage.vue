@@ -54,19 +54,22 @@
               <span>No stream link for this episode</span>
             </div>
             <template v-else>
-              <div v-if="iframeLoading" class="player-loading">
+              <div v-if="videoLoading" class="player-loading">
                 <div class="player-spinner"></div>
                 <span>Loading stream…</span>
               </div>
-              <iframe
-                :key="embedUrl"
-                :src="embedUrl"
-                class="player-iframe"
-                frameborder="0"
-                allowfullscreen
-                allow="autoplay; fullscreen; encrypted-media"
-                @load="iframeLoading = false"
-              ></iframe>
+              <video
+                :key="streamUrl"
+                :src="streamUrl"
+                class="player-video"
+                controls
+                playsinline
+                preload="metadata"
+                controlslist="nodownload"
+                @loadstart="videoLoading = true"
+                @canplay="videoLoading = false"
+                @error="videoLoading = false"
+              ></video>
             </template>
           </div>
         </template>
@@ -79,19 +82,22 @@
               <span>No stream link available</span>
             </div>
             <template v-else>
-              <div v-if="iframeLoading" class="player-loading">
+              <div v-if="videoLoading" class="player-loading">
                 <div class="player-spinner"></div>
                 <span>Loading stream…</span>
               </div>
-              <iframe
-                :key="embedUrl"
-                :src="embedUrl"
-                class="player-iframe"
-                frameborder="0"
-                allowfullscreen
-                allow="autoplay; fullscreen; encrypted-media"
-                @load="iframeLoading = false"
-              ></iframe>
+              <video
+                :key="streamUrl"
+                :src="streamUrl"
+                class="player-video"
+                controls
+                playsinline
+                preload="metadata"
+                controlslist="nodownload"
+                @loadstart="videoLoading = true"
+                @canplay="videoLoading = false"
+                @error="videoLoading = false"
+              ></video>
             </template>
           </div>
         </template>
@@ -174,7 +180,7 @@ import { publicAll, dbLoading } from '../store/db'
 import { useAuth } from '../store/auth'
 import { isSubscribed } from '../store/subscription'
 import { loginOpen, subscribeOpen } from '../store/ui'
-import { toEmbedUrl } from '../lib/utils'
+import { toStreamUrl } from '../lib/utils'
 
 const route = useRoute()
 const router = useRouter()
@@ -195,21 +201,18 @@ const selectedEpisode = computed(() => {
   return movie.value.episodes.find(ep => ep.episodeNumber === selectedEpNum.value) ?? null
 })
 
-// Embed URL
-const iframeLoading = ref(false)
-const embedUrl = computed(() => {
+// Stream URL — uses drive.usercontent.google.com for GDrive, direct URL otherwise
+const videoLoading = ref(false)
+const streamUrl = computed(() => {
   if (movie.value?.type === 'TV SERIES') {
     if (!selectedEpisode.value?.streamlink) return ''
-    iframeLoading.value = true
-    return toEmbedUrl(selectedEpisode.value.streamlink)
+    return toStreamUrl(selectedEpisode.value.streamlink)
   }
   if (!movie.value?.streamlink) return ''
-  iframeLoading.value = true
-  return toEmbedUrl(movie.value.streamlink)
+  return toStreamUrl(movie.value.streamlink)
 })
 
-// Reset loading when embed URL changes
-watch(embedUrl, () => { if (embedUrl.value) iframeLoading.value = true })
+watch(streamUrl, (v) => { if (v) videoLoading.value = true })
 
 // Badge helpers
 const typeBadgeClass = computed(() => {
@@ -294,10 +297,12 @@ onUnmounted(() => {
   background: #000;
   overflow: hidden;
 }
-.player-iframe {
+.player-video {
   position: absolute; inset: 0;
   width: 100%; height: 100%;
   border: none; display: block;
+  background: #000;
+  outline: none;
 }
 .player-loading {
   position: absolute; inset: 0; z-index: 2;

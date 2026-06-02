@@ -33,10 +33,10 @@
                 <span class="brand-name">VJ PILES UG</span>
                 <span class="brand-dot">.COM</span>
               </div>
-              <p class="brand-tagline">Free Online Video Downloader</p>
+              <p class="brand-tagline">Free Online Video Streaming</p>
             </div>
           </div>
-          <p class="brand-desc">Search movies, TV shows, and anime by title, then download HD MP4 videos with subtitle options.</p>
+          <p class="brand-desc">Search movies, TV shows, and anime by title, then stream HD videos with subtitle options.</p>
 
           <!-- Phone repeat (mobile friendly) -->
           <div class="phone-inline">
@@ -59,7 +59,7 @@
             </div>
           </div>
           <div class="links-col">
-            <p class="links-heading">Download</p>
+            <p class="links-heading">Stream</p>
             <div class="links-list">
               <a href="#" class="footer-link">HD MP4</a>
               <a href="#" class="footer-link">SUBTITLES</a>
@@ -82,7 +82,7 @@
 
       <div class="footer-bottom">
         <p class="copy">&copy; {{ new Date().getFullYear() }} VJ PILES UG.COM — All rights reserved.</p>
-        <p class="copy-sub">Free online video downloader for movies, TV shows &amp; anime</p>
+        <p class="copy-sub">Free online video streaming for movies, TV shows &amp; anime</p>
       </div>
     </div>
   </footer>

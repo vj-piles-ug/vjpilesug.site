@@ -12,8 +12,8 @@
             <div class="modal-header-row">
               <img src="/logo.png" alt="" class="hdr-logo" />
               <div>
-                <h2 class="hdr-title">Subscribe to Download</h2>
-                <p class="hdr-sub">Unlimited HD downloads · Powered by PesaPal</p>
+                <h2 class="hdr-title">Subscribe to Watch</h2>
+                <p class="hdr-sub">Unlimited HD streaming · Powered by PesaPal</p>
               </div>
             </div>
             <div class="plan-grid">
@@ -25,8 +25,8 @@
                   <span class="plan-ugx">UGX</span>
                 </div>
                 <p class="plan-period">{{ plan.duration }}</p>
-                <p class="plan-feature">Unlimited Downloads</p>
-                <button class="plan-sub-btn" @click="pickPlan(plan.id)">Subscribe to Download</button>
+                <p class="plan-feature">Unlimited Streaming</p>
+                <button class="plan-sub-btn" @click="pickPlan(plan.id)">Subscribe to Watch</button>
               </div>
             </div>
             <p class="footer-note">Secure payment via PesaPal · MTN / Airtel / Visa</p>
@@ -96,8 +96,8 @@
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#00ff9d" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
               </div>
               <h2 class="hdr-title mt-3">Payment Successful!</h2>
-              <p class="center-sub mt-1">Your subscription is now active. Enjoy unlimited downloads!</p>
-              <button class="pay-btn mt-4" @click="$emit('close')">START DOWNLOADING</button>
+              <p class="center-sub mt-1">Your subscription is now active. Enjoy unlimited streaming!</p>
+              <button class="pay-btn mt-4" @click="$emit('close')">START WATCHING</button>
             </div>
           </template>
 

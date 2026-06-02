@@ -5,7 +5,7 @@
       <div class="page-banner-content">
         <p class="section-kicker mb-2">BROWSE</p>
         <h1 class="page-title">Movies</h1>
-        <p class="page-subtitle">Download HD movies in MP4 format with subtitles</p>
+        <p class="page-subtitle">Watch and stream HD movies in full quality</p>
       </div>
     </div>
 

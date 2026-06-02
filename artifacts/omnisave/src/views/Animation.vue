@@ -5,7 +5,7 @@
       <div class="page-banner-content">
         <p class="section-kicker mb-2">BROWSE</p>
         <h1 class="page-title">Animation &amp; Anime</h1>
-        <p class="page-subtitle">Download animated films and anime series in stunning HD quality</p>
+        <p class="page-subtitle">Watch animated films and anime series in stunning HD quality</p>
       </div>
     </div>
 

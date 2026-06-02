@@ -5,7 +5,7 @@
       <div class="page-banner-content">
         <p class="section-kicker mb-2">BROWSE</p>
         <h1 class="page-title">TV Series</h1>
-        <p class="page-subtitle">Stream and download your favourite TV series in HD quality</p>
+        <p class="page-subtitle">Watch and stream your favourite TV series in HD quality</p>
       </div>
     </div>
 
