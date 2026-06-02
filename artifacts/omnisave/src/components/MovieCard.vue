@@ -1,7 +1,7 @@
 <template>
   <div class="poster-card" @click="$emit('click')">
     <div class="poster-art">
-      <img v-if="movie.image" :src="movie.image" :alt="movie.title" class="poster-img" @error="imgErr = true" />
+      <img v-if="movie.image" :src="toDisplayImage(movie.image)" :alt="movie.title" class="poster-img" @error="imgErr = true" />
       <div v-if="!movie.image || imgErr" class="poster-gradient" :style="posterStyle">
         <div class="shimmer-layer"></div>
         <div class="gloss-streak"></div>
@@ -34,6 +34,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import type { Movie } from '../data/movies'
+import { toDisplayImage } from '../lib/utils'
 
 const props = defineProps<{ movie: Movie }>()
 defineEmits(['click'])

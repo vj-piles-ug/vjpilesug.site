@@ -153,6 +153,7 @@ import { useRoute, useRouter } from 'vue-router'
 import MovieCard from '../components/MovieCard.vue'
 import type { Movie } from '../data/movies'
 import { publicAll, dbLoading, dbCarousel } from '../store/db'
+import { toDisplayImage } from '../lib/utils'
 
 const route = useRoute()
 const router = useRouter()
@@ -178,7 +179,7 @@ const heroSlides = computed(() =>
   dbCarousel.value.map(s => ({
     title: s.title,
     type: s.subtitle || 'STREAMING',
-    imageUrl: s.imageUrl || '',
+    imageUrl: toDisplayImage(s.imageUrl || ''),
     bg: 'radial-gradient(ellipse 120% 100% at 80% 20%, #0d2a4a 0%, #071220 60%, #050c08 100%)',
     accent: '#00ff9d',
   }))

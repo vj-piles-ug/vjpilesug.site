@@ -45,58 +45,78 @@
 
         <!-- Player: TV Series — player first, episodes below -->
         <template v-else-if="movie.type === 'TV SERIES'">
-          <div class="player-wrap">
-            <div v-if="!selectedEpisode" class="player-placeholder">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-              <span>Select an episode below to watch</span>
-            </div>
-            <div v-else-if="!selectedEpisode.streamlink" class="player-placeholder">
-              <span>No stream link for this episode</span>
-            </div>
-            <template v-else>
-              <div v-if="iframeLoading" class="player-loading">
-                <div class="player-spinner"></div>
-                <span>Loading stream…</span>
+          <div class="custom-player-shell">
+            <div class="custom-player-bar">
+              <div class="cpb-brand">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="#00ff9d"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <span class="cpb-name">VJ PILES UG</span>
               </div>
-              <div class="iframe-clip">
-                <iframe
-                  :key="embedUrl"
-                  :src="embedUrl"
-                  class="player-iframe"
-                  frameborder="0"
-                  allowfullscreen
-                  allow="autoplay; fullscreen; encrypted-media"
-                  @load="iframeLoading = false"
-                ></iframe>
+              <div class="cpb-title">{{ selectedEpisode ? `EP ${selectedEpisode.episodeNumber} · ${movie.title}` : movie.title }}</div>
+              <div class="cpb-hd"><span>HD</span></div>
+            </div>
+            <div class="player-wrap">
+              <div v-if="!selectedEpisode" class="player-placeholder">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <span>Select an episode below to watch</span>
               </div>
-            </template>
+              <div v-else-if="!selectedEpisode.streamlink" class="player-placeholder">
+                <span>No stream link for this episode</span>
+              </div>
+              <template v-else>
+                <div v-if="iframeLoading" class="player-loading">
+                  <div class="player-spinner"></div>
+                  <span>Loading stream…</span>
+                </div>
+                <div class="iframe-clip">
+                  <iframe
+                    :key="embedUrl"
+                    :src="embedUrl"
+                    class="player-iframe"
+                    frameborder="0"
+                    allowfullscreen
+                    allow="autoplay; fullscreen; encrypted-media"
+                    @load="iframeLoading = false"
+                  ></iframe>
+                </div>
+              </template>
+            </div>
           </div>
         </template>
 
         <!-- Player: Movie / Animation -->
         <template v-else>
-          <div class="player-wrap">
-            <div v-if="!movie.streamlink" class="player-placeholder">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-              <span>No stream link available</span>
+          <div class="custom-player-shell">
+            <div class="custom-player-bar">
+              <div class="cpb-brand">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="#00ff9d"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <span class="cpb-name">VJ PILES UG</span>
+              </div>
+              <div class="cpb-title">{{ movie.title }}</div>
+              <div class="cpb-hd"><span>HD</span></div>
             </div>
-            <template v-else>
-              <div v-if="iframeLoading" class="player-loading">
-                <div class="player-spinner"></div>
-                <span>Loading stream…</span>
+            <div class="player-wrap">
+              <div v-if="!movie.streamlink" class="player-placeholder">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <span>No stream link available</span>
               </div>
-              <div class="iframe-clip">
-                <iframe
-                  :key="embedUrl"
-                  :src="embedUrl"
-                  class="player-iframe"
-                  frameborder="0"
-                  allowfullscreen
-                  allow="autoplay; fullscreen; encrypted-media"
-                  @load="iframeLoading = false"
-                ></iframe>
-              </div>
-            </template>
+              <template v-else>
+                <div v-if="iframeLoading" class="player-loading">
+                  <div class="player-spinner"></div>
+                  <span>Loading stream…</span>
+                </div>
+                <div class="iframe-clip">
+                  <iframe
+                    :key="embedUrl"
+                    :src="embedUrl"
+                    class="player-iframe"
+                    frameborder="0"
+                    allowfullscreen
+                    allow="autoplay; fullscreen; encrypted-media"
+                    @load="iframeLoading = false"
+                  ></iframe>
+                </div>
+              </template>
+            </div>
           </div>
         </template>
       </div>
@@ -286,6 +306,38 @@ onUnmounted(() => {
 .player-section {
   width: 100%;
   background: #000;
+}
+
+/* Custom branded player shell */
+.custom-player-shell {
+  width: 100%;
+  background: #000;
+}
+.custom-player-bar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 14px;
+  background: #090909;
+  border-bottom: 1px solid rgba(0,255,157,0.12);
+}
+.cpb-brand {
+  display: flex; align-items: center; gap: 5px;
+  flex-shrink: 0;
+}
+.cpb-name {
+  font-size: 0.62rem; font-weight: 900; letter-spacing: 0.12em;
+  color: #00ff9d; text-transform: uppercase;
+}
+.cpb-title {
+  flex: 1; font-size: 0.7rem; font-weight: 600;
+  color: rgba(255,255,255,0.65);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-align: center;
+}
+.cpb-hd span {
+  font-size: 0.5rem; font-weight: 800; letter-spacing: 0.1em;
+  color: #00ff9d; border: 1px solid rgba(0,255,157,0.4);
+  padding: 1px 5px; border-radius: 3px;
+  background: rgba(0,255,157,0.07);
 }
 
 .player-wrap {

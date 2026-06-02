@@ -21,7 +21,8 @@ export function toDirectDownload(url: string): string {
 
 export function toEmbedUrl(url: string): string {
   const id = extractGDriveId(url)
-  if (id) return `https://drive.google.com/file/d/${id}/preview`
+  // rm=minimal removes Google Drive's top toolbar/header for a cleaner embed
+  if (id) return `https://drive.google.com/file/d/${id}/preview?rm=minimal`
   return url
 }
 

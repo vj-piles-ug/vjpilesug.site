@@ -25,7 +25,7 @@
           </div>
         </div>
         <div class="field">
-          <label>Download URL <span class="req">*</span></label>
+          <label>Stream URL <span class="req">*</span></label>
           <input v-model="form.streamlink" placeholder="https://example.com/movie.mp4" />
         </div>
       </div>
