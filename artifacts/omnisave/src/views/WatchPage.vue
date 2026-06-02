@@ -36,38 +36,19 @@
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffa600" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
           </div>
           <p class="gate-title">Subscription Required</p>
-          <p class="gate-desc">Subscribe to watch HD content. Plans from 500 UGX/day.</p>
+          <p class="gate-desc">Subscribe to watch HD content. Plans from 1,000 UGX/day.</p>
           <button class="gate-btn gate-btn--sub" @click="subscribeOpen = true">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
             Subscribe Now
           </button>
         </div>
 
-        <!-- Player: TV Series episode selector -->
+        <!-- Player: TV Series — player first, episodes below -->
         <template v-else-if="movie.type === 'TV SERIES'">
-          <div class="episode-selector">
-            <p class="ep-label">SELECT EPISODE</p>
-            <div v-if="movie.episodes && movie.episodes.length > 0" class="ep-grid">
-              <button
-                v-for="ep in movie.episodes"
-                :key="ep.episodeNumber"
-                class="ep-chip"
-                :class="{ active: selectedEpNum === ep.episodeNumber, 'ep-chip--no-link': !ep.streamlink }"
-                @click="selectedEpNum = ep.episodeNumber"
-              >{{ ep.episodeNumber }}</button>
-            </div>
-            <p v-else class="ep-empty">No episodes available yet.</p>
-            <div v-if="selectedEpisode" class="ep-selected-info">
-              <span class="ep-tag">EP {{ selectedEpisode.episodeNumber }}</span>
-              <span class="ep-eptitle">{{ selectedEpisode.title }}</span>
-            </div>
-          </div>
-
-          <!-- Embed player for selected episode -->
           <div class="player-wrap">
             <div v-if="!selectedEpisode" class="player-placeholder">
               <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-              <span>Select an episode to watch</span>
+              <span>Select an episode below to watch</span>
             </div>
             <div v-else-if="!selectedEpisode.streamlink" class="player-placeholder">
               <span>No stream link for this episode</span>
@@ -116,6 +97,25 @@
         </template>
       </div>
 
+      <!-- EPISODE SELECTOR (TV Series only, below the player) -->
+      <div v-if="movie.type === 'TV SERIES' && isLoggedIn && isSubscribedUser" class="episode-selector">
+        <p class="ep-label">SELECT EPISODE</p>
+        <div v-if="movie.episodes && movie.episodes.length > 0" class="ep-grid">
+          <button
+            v-for="ep in movie.episodes"
+            :key="ep.episodeNumber"
+            class="ep-chip"
+            :class="{ active: selectedEpNum === ep.episodeNumber, 'ep-chip--no-link': !ep.streamlink }"
+            @click="selectedEpNum = ep.episodeNumber"
+          >{{ ep.episodeNumber }}</button>
+        </div>
+        <p v-else class="ep-empty">No episodes available yet.</p>
+        <div v-if="selectedEpisode" class="ep-selected-info">
+          <span class="ep-tag">EP {{ selectedEpisode.episodeNumber }}</span>
+          <span class="ep-eptitle">{{ selectedEpisode.title }}</span>
+        </div>
+      </div>
+
       <!-- MOVIE INFO -->
       <div class="info-section">
         <div class="info-inner">
@@ -148,7 +148,7 @@
         <div class="related-inner">
           <div class="related-header">
             <p class="related-kicker">MORE LIKE THIS</p>
-            <h2 class="related-title">Related {{ shortType }}s</h2>
+            <h2 class="related-title">Related {{ shortType === 'Series' ? 'Series' : shortType + 's' }}</h2>
           </div>
           <div v-if="relatedMovies.length > 0" class="poster-grid">
             <MovieCard

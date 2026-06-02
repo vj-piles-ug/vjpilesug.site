@@ -149,10 +149,11 @@ let authToken = ''
 let trackingId = ''
 
 const PLANS = [
-  { id: '2days',  name: '2 Days Pass',  duration: '2 Days',  price: 5000,  days: 2,  popular: false },
-  { id: '1week',  name: '1 Week Pass',  duration: '1 Week',  price: 15000, days: 7,  popular: true  },
-  { id: '2weeks', name: '2 Weeks Pass', duration: '2 Weeks', price: 25000, days: 14, popular: false },
-  { id: '1month', name: '1 Month Pass', duration: '1 Month', price: 40000, days: 30, popular: false },
+  { id: '1day',   name: '1 Day Pass',   duration: '1 Day',   price: 1000,  days: 1,  popular: false },
+  { id: '2days',  name: '2 Days Pass',  duration: '2 Days',  price: 1500,  days: 2,  popular: false },
+  { id: '1week',  name: '1 Week Pass',  duration: '1 Week',  price: 6000,  days: 7,  popular: true  },
+  { id: '2weeks', name: '2 Weeks Pass', duration: '2 Weeks', price: 11000, days: 14, popular: false },
+  { id: '1month', name: '1 Month Pass', duration: '1 Month', price: 20000, days: 30, popular: false },
 ]
 
 const activePlan = computed(() => PLANS.find(p => p.id === selectedPlanId.value))
@@ -392,11 +393,14 @@ function stopPolling() {
 .hdr-title { font-size: 0.9rem; font-weight: 800; color: #fff; line-height: 1.1; }
 .hdr-sub { font-size: 0.63rem; color: rgba(255,255,255,0.36); margin-top: 1px; }
 
-/* 2x2 plan grid */
+/* plan grid — 2 columns, last item spans full width */
 .plan-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 7px; margin-bottom: 12px;
+}
+.plan-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 .plan-card {
   position: relative; border-radius: 11px;
