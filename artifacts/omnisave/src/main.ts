@@ -5,6 +5,7 @@ import Home from './views/Home.vue'
 import Movies from './views/Movies.vue'
 import Series from './views/Series.vue'
 import Animation from './views/Animation.vue'
+import WatchPage from './views/WatchPage.vue'
 import AdminDashboard from './views/admin/AdminDashboard.vue'
 import { currentUser, authLoading, isAdmin } from './store/auth'
 import './index.css'
@@ -16,6 +17,7 @@ const router = createRouter({
     { path: '/movies', component: Movies, meta: { nav: 'MOVIES' } },
     { path: '/series', component: Series, meta: { nav: 'SERIES' } },
     { path: '/animation', component: Animation, meta: { nav: 'ANIMATION' } },
+    { path: '/watch/:id', component: WatchPage },
     { path: '/admin', component: AdminDashboard, meta: { admin: true } },
   ],
   scrollBehavior: () => ({ top: 0 }),

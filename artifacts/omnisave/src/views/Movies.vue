@@ -33,19 +33,18 @@
       </template>
     </div>
 
-    <DownloadModal :movie="downloadTarget" @close="downloadTarget = null" />
   </main>
 </template>
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
 import MovieCard from '../components/MovieCard.vue'
-import DownloadModal from '../components/DownloadModal.vue'
 import type { Movie } from '../data/movies'
 import { publicMovies, dbLoading } from '../store/db'
 
-const downloadTarget = ref<Movie | null>(null)
-function openDownload(m: Movie) { downloadTarget.value = m }
+const router = useRouter()
+function openDownload(m: Movie) { router.push(`/watch/${m.id}`) }
 
 const genres = computed(() => {
   const cats = [...new Set(publicMovies.value.map(m => m.category || '').filter(Boolean))]

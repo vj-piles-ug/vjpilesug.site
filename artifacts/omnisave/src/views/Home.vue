@@ -144,7 +144,6 @@
 
     </div>
 
-    <DownloadModal :movie="downloadTarget" @close="downloadTarget = null" />
   </main>
 </template>
 
@@ -152,7 +151,6 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import MovieCard from '../components/MovieCard.vue'
-import DownloadModal from '../components/DownloadModal.vue'
 import type { Movie } from '../data/movies'
 import { publicAll, dbLoading, dbCarousel } from '../store/db'
 
@@ -173,8 +171,7 @@ const searchResults = computed(() => {
   return publicAll.value.filter(m => m.title.toLowerCase().includes(q))
 })
 
-const downloadTarget = ref<Movie | null>(null)
-function openDownload(item: Movie) { downloadTarget.value = item }
+function openDownload(item: Movie) { router.push(`/watch/${item.id}`) }
 
 // ─── Hero carousel ─────────────────────────────────────────────────────────
 const heroSlides = computed(() =>
