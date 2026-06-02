@@ -221,23 +221,7 @@ function goToWatch(m: Movie) {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
-// Block devtools/right-click while on watch page
-function blockMenu(e: MouseEvent) { e.preventDefault() }
-function blockDevTools(e: KeyboardEvent) {
-  const ctrl = e.ctrlKey || e.metaKey
-  if (
-    e.key === 'F12' ||
-    (ctrl && e.shiftKey && ['I', 'J', 'C'].includes(e.key.toUpperCase())) ||
-    (ctrl && e.key.toUpperCase() === 'U')
-  ) { e.preventDefault(); e.stopPropagation() }
-}
-document.addEventListener('contextmenu', blockMenu)
-document.addEventListener('keydown', blockDevTools, true)
 import { onUnmounted } from 'vue'
-onUnmounted(() => {
-  document.removeEventListener('contextmenu', blockMenu)
-  document.removeEventListener('keydown', blockDevTools, true)
-})
 </script>
 
 <style scoped>

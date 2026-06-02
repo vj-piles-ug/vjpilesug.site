@@ -249,3 +249,39 @@ body {
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 3px; }
+
+/* ── Content Protection ─────────────────────────────────── */
+
+/* Disable text selection globally */
+body {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Allow selection inside inputs/textareas */
+input, textarea, select, [contenteditable] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* Prevent dragging images/videos */
+img, video {
+  -webkit-user-drag: none;
+  user-drag: none;
+  -webkit-touch-callout: none;
+}
+
+/* Hide all content when printing */
+@media print {
+  body * { display: none !important; }
+  body::after {
+    content: 'Printing is not allowed on this site.';
+    display: block !important;
+    text-align: center;
+    padding: 40px;
+    font-size: 1.2rem;
+    color: #333;
+  }
+}

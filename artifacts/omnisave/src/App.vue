@@ -22,25 +22,18 @@ import { loginOpen, subscribeOpen } from './store/ui'
 import { pesapalGetToken, pesapalGetStatus } from './lib/pesapal'
 import { activateSubscription } from './store/subscription'
 import { currentUser } from './store/auth'
+import { useContentProtection } from './composables/useContentProtection'
 
 const route = useRoute()
 const router = useRouter()
 const isAdminRoute = computed(() => route.path.startsWith('/admin'))
 
+useContentProtection()
+
 // Handle PesaPal callback redirect (?pp_done=1)
 // When redirect_mode=PARENT_WINDOW, PesaPal navigates the main window to
 // callbackUrl after payment. We detect that here and immediately activate.
 onMounted(async () => {
-  // ── Global right-click + DevTools protection ──────────────
-  document.addEventListener('contextmenu', (e) => e.preventDefault())
-  document.addEventListener('keydown', (e) => {
-    const ctrl = e.ctrlKey || e.metaKey
-    if (
-      e.key === 'F12' ||
-      (ctrl && e.shiftKey && ['I','J','C'].includes(e.key.toUpperCase())) ||
-      (ctrl && e.key.toUpperCase() === 'U')
-    ) { e.preventDefault(); e.stopPropagation() }
-  }, true)
 
   const params = new URLSearchParams(window.location.search)
   if (!params.has('pp_done')) return
