@@ -1,11 +1,25 @@
 <template>
   <div class="vp-root">
-    <video ref="videoEl" class="vp-video" playsinline controls></video>
+    <!-- Google Drive: iframe embed (reliable, no CORS) -->
+    <div v-if="gdriveId" class="vp-iframe-wrap">
+      <iframe
+        :key="gdriveId"
+        :src="`https://drive.google.com/file/d/${gdriveId}/preview?rm=minimal`"
+        class="vp-iframe"
+        allowfullscreen
+        allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+        frameborder="0"
+        referrerpolicy="no-referrer"
+      ></iframe>
+    </div>
+
+    <!-- Direct video URL: Plyr custom player -->
+    <video v-else ref="videoEl" class="vp-video" playsinline controls></video>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import Plyr from 'plyr'
 
 const props = defineProps<{ src: string; title?: string }>()
@@ -13,9 +27,37 @@ const props = defineProps<{ src: string; title?: string }>()
 const videoEl = ref<HTMLVideoElement | null>(null)
 let player: Plyr | null = null
 
-onMounted(() => {
-  if (!videoEl.value) return
+// Detect /api/stream?id=GDRIVE_ID and extract the ID
+const gdriveId = computed<string | null>(() => {
+  if (!props.src) return null
+  const m = props.src.match(/\/api\/stream\?id=([^&]+)/)
+  if (m) return m[1]
+  // Also detect raw google drive links just in case
+  const m2 = props.src.match(/\/file\/d\/([^/?#]+)/)
+  if (m2) return m2[1]
+  const m3 = props.src.match(/[?&]id=([^&]+)/)
+  if (m3 && props.src.includes('drive.google')) return m3[1]
+  return null
+})
 
+// Only init Plyr when NOT using Google Drive
+onMounted(() => {
+  if (gdriveId.value || !videoEl.value) return
+  initPlyr()
+  if (props.src) loadSrc(props.src)
+})
+
+watch(
+  () => props.src,
+  (newSrc) => {
+    if (gdriveId.value) return
+    if (!player && videoEl.value) initPlyr()
+    if (newSrc && player) loadSrc(newSrc)
+  },
+)
+
+function initPlyr() {
+  if (!videoEl.value) return
   player = new Plyr(videoEl.value, {
     controls: [
       'play-large',
@@ -39,16 +81,7 @@ onMounted(() => {
     resetOnEnd: false,
     ratio: '16:9',
   })
-
-  if (props.src) loadSrc(props.src)
-})
-
-watch(
-  () => props.src,
-  (newSrc) => {
-    if (newSrc) loadSrc(newSrc)
-  },
-)
+}
 
 function loadSrc(src: string) {
   if (!player) return
@@ -68,7 +101,6 @@ onUnmounted(() => {
 <style>
 @import 'plyr/dist/plyr.css';
 
-/* VJ Piles brand colours in Plyr */
 :root {
   --plyr-color-main: #00ff9d;
   --plyr-video-background: #000;
@@ -105,6 +137,24 @@ onUnmounted(() => {
   width: 100%;
   background: #000;
 }
+
+.vp-iframe-wrap {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  position: relative;
+  overflow: hidden;
+}
+
+.vp-iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
 .vp-video {
   width: 100%;
   display: block;
